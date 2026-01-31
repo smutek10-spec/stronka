@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Kolekcja Płyt</title>
+  <style>
+    /* KLIMAT YT + NIEBO */
+    body { 
+      background: #0f0f0f; 
+      background: radial-gradient(circle at top, #1a1a2e 0%, #0f0f0f 100%);
+      color: white; font-family: "Roboto", sans-serif; 
+      margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center;
+    }
+
+    .controls { width: 100%; max-width: 600px; text-align: center; margin-bottom: 30px; }
+    h1 { font-weight: 500; text-shadow: 0 0 15px rgba(62, 166, 255, 0.4); }
+
+    #searchBox { 
+      width: 100%; background: #121212; border: 1px solid #333; 
+      padding: 12px 20px; border-radius: 40px; color: white; outline: none; transition: 0.3s;
+    }
+    #searchBox:focus { border-color: #3ea6ff; box-shadow: 0 0 10px rgba(62, 166, 255, 0.2); }
+
+    .tabs { margin: 20px 0; display: flex; gap: 10px; justify-content: center; }
+    .tab-btn { 
+      background: rgba(255,255,255,0.1); border: none; color: white; 
+      padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    }
+    .tab-btn.active { background: white; color: black; }
+
+    /* DUŻY PROSTOKĄT NA 20 ELEMENTÓW */
+    .main-box {
+      width: 100%; max-width: 1100px; min-height: 400px;
+      background: rgba(255, 255, 255, 0.02); border-radius: 12px; padding: 25px;
+      backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+      gap: 12px; 
+    }
+    
+    /* TWOJE ARTYKUŁY - KRÓTKIE PROSTOKĄTY */
+    .card { 
+      background: #212121; border-radius: 8px; padding: 0 15px; 
+      display: flex; align-items: center; justify-content: space-between;
+      height: 48px; transition: 0.2s; border: 1px solid transparent;
+    }
+    .card:hover { background: #383838; transform: translateY(-2px); }
+    .card a { color: #f1f1f1; text-decoration: none; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    
+    .fav-btn { cursor: pointer; font-size: 18px; opacity: 0.2; filter: grayscale(1); transition: 0.2s; margin-left: 10px; }
+    .card.liked { border-color: #3ea6ff; background: rgba(62, 166, 255, 0.1); }
+    .card.liked .fav-btn { opacity: 1; filter: grayscale(0); }
+
+    /* PAGINACJA - 15 KWADRATÓW */
+    .pagination { display: flex; gap: 8px; margin-top: 30px; justify-content: center; }
+    .page-btn { 
+      width: 35px; height: 35px; background: #121212; border: 1px solid #333;
+      color: white; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn.active { background: #3ea6ff; border-color: #3ea6ff; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <h1>Kolekcja Muzyczna</h1>
+    <input type="text" id="searchBox" placeholder="Szukaj..." onkeyup="runFilter()">
+    <div class="tabs">
+      <button class="tab-btn active" id="btnAll" onclick="setMode('all')">Wszystkie</button>
+      <button class="tab-btn" id="btnFav" onclick="setMode('fav')">Ulubione ❤️</button>
+    </div>
+  </div>
+
+  <div class="main-box">
+    <section class="grid" id="linksGrid">
+      <article class="card" data-id="1"><a href="https://gugushop.pl/collections/muzyka/products/chivas-nauczylem-sie-przeklinac" target="_blank">Chivas - nauczyłem się przeklinać</a><span class="fav-btn" onclick="toggleLike(1)">❤️</span></article>
+      <article class="card" data-id="2"><a href="https://gugushop.pl/products/chivas-mlody-say10" target="_blank">Chivas - Młody Say10</a><span class="fav-btn" onclick="toggleLike(2)">❤️</span></article>
+      <article class="card" data-id="3"><a href="https://gugushop.pl/products/chivas-deathcore" target="_blank">Chivas - Deathcore</a><span class="fav-btn" onclick="toggleLike(3)">❤️</span></article>
+      <article class="card" data-id="4"><a href="https://www.olx.pl/oferty/q-chivas-lato-2024/" target="_blank">Chivas - Lato 2024 EP</a><span class="fav-btn" onclick="toggleLike(4)">❤️</span></article>
+      <article class="card" data-id="5"><a href="https://www.olx.pl/oferty/q-chivas-dwadzie%C5%9Bciasiedem/" target="_blank">Chivas - DwadzieściaSiedem</a><span class="fav-btn" onclick="toggleLike(5)">❤️</span></article>
+      <article class="card" data-id="6"><a href="https://allegro.pl/oferta/cd-white-2115-rockstar-folia-14214250542" target="_blank">White 2115 - Rockstar</a><span class="fav-btn" onclick="toggleLike(6)">❤️</span></article>
+      <article class="card" data-id="7"><a href="https://www.empik.com/rockstar-do-zachodu-slonca-white-2115,p1248796096,muzyka-p" target="_blank">White 2115 - Rockstar do zachodu słońca</a><span class="fav-btn" onclick="toggleLike(7)">❤️</span></article>
+      <article class="card" data-id="8"><a href="https://www.empik.com/mlody-ksiaze-white-2115,p1235529014,muzyka-p" target="_blank">White 2115 - Młody Książe</a><span class="fav-btn" onclick="toggleLike(8)">❤️</span></article>
+      <article class="card" data-id="9"><a href="https://www.empik.com/pretty-boy-white-2115,p1314297001,muzyka-p" target="_blank">White 2115 - PrettyBoy</a><span class="fav-btn" onclick="toggleLike(9)">❤️</span></article>
+      <article class="card" data-id="10"><a href="https://www.olx.pl/muzyka-edukacja/muzyka/q-p%C5%82yta-diamentowy-las/" target="_blank">White 2115 & Białas - Diamentowy Las</a><span class="fav-btn" onclick="toggleLike(10)">❤️</span></article>
+      <article class="card" data-id="11"><a href="https://www.empik.com/rockst4r-white-2115,p1555814948,muzyka-p" target="_blank">White 2115 - Rockst4R</a><span class="fav-btn" onclick="toggleLike(11)">❤️</span></article>
+      <article class="card" data-id="12"><a href="https://www.empik.com/nareszcie-w-domu-kuqe-2115,p1592726994,muzyka-p" target="_blank">Kuqe 2115 - Nareszcie w domu</a><span class="fav-btn" onclick="toggleLike(12)">❤️</span></article>
+      <article class="card" data-id="13"><a href="https://allegro.pl/produkt/aby-smierc-miala-znaczenie-bedoes-kubi-producent-cd-0f5879c3-f6a9-48d4-9914-b091fdd67bb6?offerId=17185783153" target="_blank">Bedoes 2115 - ABY ŚMIERĆ MIAŁA ZNACZENIE</a><span class="fav-btn" onclick="toggleLike(13)">❤️</span></article>
+      <article class="card" data-id="14"><a href="https://www.empik.com/kwiat-polskiej-mlodziezy-bedoes-kubi-producent,p1219200094,muzyka-p" target="_blank">Bedoes 2115 - Kwiat Polskiej Młodzieży</a><span class="fav-btn" onclick="toggleLike(14)">❤️</span></article>
+      <article class="card" data-id="15"><a href="https://www.olx.pl/muzyka-edukacja/muzyka/plyty-cd/q-bedoes/" target="_blank">Bedoes 2115 - Płyty CD</a><span class="fav-btn" onclick="toggleLike(15)">❤️</span></article>
+      <article class="card" data-id="16"><a href="https://www.olx.pl/muzyka-edukacja/muzyka/q-rewolucja-romantyczna/" target="_blank">Bedoes 2115 - Rewolucja Romantyczna</a><span class="fav-btn" onclick="toggleLike(16)">❤️</span></article>
+      <article class="card" data-id="17"><a href="" target="_blank">Płyta 17</a><span class="fav-btn" onclick="toggleLike(17)">❤️</span></article>
+      <article class="card" data-id="18"><a href="#" target="_blank">Płyta 18</a><span class="fav-btn" onclick="toggleLike(18)">❤️</span></article>
+      <article class="card" data-id="19"><a href="#" target="_blank">Płyta 19</a><span class="fav-btn" onclick="toggleLike(19)">❤️</span></article>
+      <article class="card" data-id="20"><a href="#" target="_blank">Płyta 20</a><span class="fav-btn" onclick="toggleLike(20)">❤️</span></article>
+      <article class="card" data-id="21"><a href="#" target="_blank">Płyta 21</a><span class="fav-btn" onclick="toggleLike(21)">❤️</span></article>
+      <article class="card" data-id="22"><a href="#" target="_blank">Płyta 22</a><span class="fav-btn" onclick="toggleLike(22)">❤️</span></article>
+      <article class="card" data-id="23"><a href="#" target="_blank">Płyta 23</a><span class="fav-btn" onclick="toggleLike(23)">❤️</span></article>
+      <article class="card" data-id="24"><a href="#" target="_blank">Płyta 24</a><span class="fav-btn" onclick="toggleLike(24)">❤️</span></article>
+      <article class="card" data-id="25"><a href="#" target="_blank">Płyta 25</a><span class="fav-btn" onclick="toggleLike(25)">❤️</span></article>
+      <article class="card" data-id="26"><a href="#" target="_blank">Płyta 26</a><span class="fav-btn" onclick="toggleLike(26)">❤️</span></article>
+      <article class="card" data-id="27"><a href="#" target="_blank">Płyta 27</a><span class="fav-btn" onclick="toggleLike(27)">❤️</span></article>
+      <article class="card" data-id="28"><a href="#" target="_blank">Płyta 28</a><span class="fav-btn" onclick="toggleLike(28)">❤️</span></article>
+      <article class="card" data-id="29"><a href="#" target="_blank">Płyta 29</a><span class="fav-btn" onclick="toggleLike(29)">❤️</span></article>
+      <article class="card" data-id="30"><a href="#" target="_blank">Płyta 30</a><span class="fav-btn" onclick="toggleLike(30)">❤️</span></article>
+      <article class="card" data-id="31"><a href="#" target="_blank">Płyta 31</a><span class="fav-btn" onclick="toggleLike(31)">❤️</span></article>
+      <article class="card" data-id="32"><a href="#" target="_blank">Płyta 32</a><span class="fav-btn" onclick="toggleLike(32)">❤️</span></article>
+      <article class="card" data-id="33"><a href="#" target="_blank">Płyta 33</a><span class="fav-btn" onclick="toggleLike(33)">❤️</span></article>
+      <article class="card" data-id="34"><a href="#" target="_blank">Płyta 34</a><span class="fav-btn" onclick="toggleLike(34)">❤️</span></article>
+      <article class="card" data-id="35"><a href="#" target="_blank">Płyta 35</a><span class="fav-btn" onclick="toggleLike(35)">❤️</span></article>
+      <article class="card" data-id="36"><a href="#" target="_blank">Płyta 36</a><span class="fav-btn" onclick="toggleLike(36)">❤️</span></article>
+      <article class="card" data-id="37"><a href="#" target="_blank">Płyta 37</a><span class="fav-btn" onclick="toggleLike(37)">❤️</span></article>
+      <article class="card" data-id="38"><a href="#" target="_blank">Płyta 38</a><span class="fav-btn" onclick="toggleLike(38)">❤️</span></article>
+      <article class="card" data-id="39"><a href="#" target="_blank">Płyta 39</a><span class="fav-btn" onclick="toggleLike(39)">❤️</span></article>
+      <article class="card" data-id="40"><a href="#" target="_blank">Płyta 40</a><span class="fav-btn" onclick="toggleLike(40)">❤️</span></article>
+      <article class="card" data-id="41"><a href="#" target="_blank">Płyta 41</a><span class="fav-btn" onclick="toggleLike(41)">❤️</span></article>
+      <article class="card" data-id="42"><a href="#" target="_blank">Płyta 42</a><span class="fav-btn" onclick="toggleLike(42)">❤️</span></article>
+      <article class="card" data-id="43"><a href="#" target="_blank">Płyta 43</a><span class="fav-btn" onclick="toggleLike(43)">❤️</span></article>
+      <article class="card" data-id="44"><a href="#" target="_blank">Płyta 44</a><span class="fav-btn" onclick="toggleLike(44)">❤️</span></article>
+      <article class="card" data-id="45"><a href="#" target="_blank">Płyta 45</a><span class="fav-btn" onclick="toggleLike(45)">❤️</span></article>
+      <article class="card" data-id="46"><a href="#" target="_blank">Płyta 46</a><span class="fav-btn" onclick="toggleLike(46)">❤️</span></article>
+      <article class="card" data-id="47"><a href="#" target="_blank">Płyta 47</a><span class="fav-btn" onclick="toggleLike(47)">❤️</span></article>
+      <article class="card" data-id="48"><a href="#" target="_blank">Płyta 48</a><span class="fav-btn" onclick="toggleLike(48)">❤️</span></article>
+      <article class="card" data-id="49"><a href="#" target="_blank">Płyta 49</a><span class="fav-btn" onclick="toggleLike(49)">❤️</span></article>
+      <article class="card" data-id="50"><a href="#" target="_blank">Płyta 50</a><span class="fav-btn" onclick="toggleLike(50)">❤️</span></article>
+      <article class="card" data-id="51"><a href="#" target="_blank">Płyta 51</a><span class="fav-btn" onclick="toggleLike(51)">❤️</span></article>
+      <article class="card" data-id="52"><a href="#" target="_blank">Płyta 52</a><span class="fav-btn" onclick="toggleLike(52)">❤️</span></article>
+      <article class="card" data-id="53"><a href="#" target="_blank">Płyta 53</a><span class="fav-btn" onclick="toggleLike(53)">❤️</span></article>
+      <article class="card" data-id="54"><a href="#" target="_blank">Płyta 54</a><span class="fav-btn" onclick="toggleLike(54)">❤️</span></article>
+      <article class="card" data-id="55"><a href="#" target="_blank">Płyta 55</a><span class="fav-btn" onclick="toggleLike(55)">❤️</span></article>
+      <article class="card" data-id="56"><a href="#" target="_blank">Płyta 56</a><span class="fav-btn" onclick="toggleLike(56)">❤️</span></article>
+      <article class="card" data-id="57"><a href="#" target="_blank">Płyta 57</a><span class="fav-btn" onclick="toggleLike(57)">❤️</span></article>
+      <article class="card" data-id="58"><a href="#" target="_blank">Płyta 58</a><span class="fav-btn" onclick="toggleLike(58)">❤️</span></article>
+      <article class="card" data-id="59"><a href="#" target="_blank">Płyta 59</a><span class="fav-btn" onclick="toggleLike(59)">❤️</span></article>
+      <article class="card" data-id="60"><a href="#" target="_blank">Płyta 60</a><span class="fav-btn" onclick="toggleLike(60)">❤️</span></article>
+      <article class="card" data-id="61"><a href="#" target="_blank">Płyta 61</a><span class="fav-btn" onclick="toggleLike(61)">❤️</span></article>
+      <article class="card" data-id="62"><a href="#" target="_blank">Płyta 62</a><span class="fav-btn" onclick="toggleLike(62)">❤️</span></article>
+      <article class="card" data-id="63"><a href="#" target="_blank">Płyta 63</a><span class="fav-btn" onclick="toggleLike(63)">❤️</span></article>
+      <article class="card" data-id="64"><a href="#" target="_blank">Płyta 64</a><span class="fav-btn" onclick="toggleLike(64)">❤️</span></article>
+      <article class="card" data-id="65"><a href="#" target="_blank">Płyta 65</a><span class="fav-btn" onclick="toggleLike(65)">❤️</span></article>
+      <article class="card" data-id="66"><a href="#" target="_blank">Płyta 66</a><span class="fav-btn" onclick="toggleLike(66)">❤️</span></article>
+      <article class="card" data-id="67"><a href="#" target="_blank">Płyta 67</a><span class="fav-btn" onclick="toggleLike(67)">❤️</span></article>
+      <article class="card" data-id="68"><a href="#" target="_blank">Płyta 68</a><span class="fav-btn" onclick="toggleLike(68)">❤️</span></article>
+      <article class="card" data-id="69"><a href="#" target="_blank">Płyta 69</a><span class="fav-btn" onclick="toggleLike(69)">❤️</span></article>
+      <article class="card" data-id="70"><a href="#" target="_blank">Płyta 70</a><span class="fav-btn" onclick="toggleLike(70)">❤️</span></article>
+      <article class="card" data-id="71"><a href="#" target="_blank">Płyta 71</a><span class="fav-btn" onclick="toggleLike(71)">❤️</span></article>
+      <article class="card" data-id="72"><a href="#" target="_blank">Płyta 72</a><span class="fav-btn" onclick="toggleLike(72)">❤️</span></article>
+      <article class="card" data-id="73"><a href="#" target="_blank">Płyta 73</a><span class="fav-btn" onclick="toggleLike(73)">❤️</span></article>
+      <article class="card" data-id="74"><a href="#" target="_blank">Płyta 74</a><span class="fav-btn" onclick="toggleLike(74)">❤️</span></article>
+      <article class="card" data-id="75"><a href="#" target="_blank">Płyta 75</a><span class="fav-btn" onclick="toggleLike(75)">❤️</span></article>
+      <article class="card" data-id="76"><a href="#" target="_blank">Płyta 76</a><span class="fav-btn" onclick="toggleLike(76)">❤️</span></article>
+      <article class="card" data-id="77"><a href="#" target="_blank">Płyta 77</a><span class="fav-btn" onclick="toggleLike(77)">❤️</span></article>
+      <article class="card" data-id="78"><a href="#" target="_blank">Płyta 78</a><span class="fav-btn" onclick="toggleLike(78)">❤️</span></article>
+      <article class="card" data-id="79"><a href="#" target="_blank">Płyta 79</a><span class="fav-btn" onclick="toggleLike(79)">❤️</span></article>
+      <article class="card" data-id="80"><a href="#" target="_blank">Płyta 80</a><span class="fav-btn" onclick="toggleLike(80)">❤️</span></article>
+      <article class="card" data-id="81"><a href="#" target="_blank">Płyta 81</a><span class="fav-btn" onclick="toggleLike(81)">❤️</span></article>
+      <article class="card" data-id="82"><a href="#" target="_blank">Płyta 82</a><span class="fav-btn" onclick="toggleLike(82)">❤️</span></article>
+      <article class="card" data-id="83"><a href="#" target="_blank">Płyta 83</a><span class="fav-btn" onclick="toggleLike(83)">❤️</span></article>
+      <article class="card" data-id="84"><a href="#" target="_blank">Płyta 84</a><span class="fav-btn" onclick="toggleLike(84)">❤️</span></article>
+      <article class="card" data-id="85"><a href="#" target="_blank">Płyta 85</a><span class="fav-btn" onclick="toggleLike(85)">❤️</span></article>
+      <article class="card" data-id="86"><a href="#" target="_blank">Płyta 86</a><span class="fav-btn" onclick="toggleLike(86)">❤️</span></article>
+      <article class="card" data-id="87"><a href="#" target="_blank">Płyta 87</a><span class="fav-btn" onclick="toggleLike(87)">❤️</span></article>
+      <article class="card" data-id="88"><a href="#" target="_blank">Płyta 88</a><span class="fav-btn" onclick="toggleLike(88)">❤️</span></article>
+      <article class="card" data-id="89"><a href="#" target="_blank">Płyta 89</a><span class="fav-btn" onclick="toggleLike(89)">❤️</span></article>
+      <article class="card" data-id="90"><a href="#" target="_blank">Płyta 90</a><span class="fav-btn" onclick="toggleLike(90)">❤️</span></article>
+      <article class="card" data-id="91"><a href="#" target="_blank">Płyta 91</a><span class="fav-btn" onclick="toggleLike(91)">❤️</span></article>
+      <article class="card" data-id="92"><a href="#" target="_blank">Płyta 92</a><span class="fav-btn" onclick="toggleLike(92)">❤️</span></article>
+      <article class="card" data-id="93"><a href="#" target="_blank">Płyta 93</a><span class="fav-btn" onclick="toggleLike(93)">❤️</span></article>
+      <article class="card" data-id="94"><a href="#" target="_blank">Płyta 94</a><span class="fav-btn" onclick="toggleLike(94)">❤️</span></article>
+      <article class="card" data-id="95"><a href="#" target="_blank">Płyta 95</a><span class="fav-btn" onclick="toggleLike(95)">❤️</span></article>
+      <article class="card" data-id="96"><a href="#" target="_blank">Płyta 96</a><span class="fav-btn" onclick="toggleLike(96)">❤️</span></article>
+      <article class="card" data-id="97"><a href="#" target="_blank">Płyta 97</a><span class="fav-btn" onclick="toggleLike(97)">❤️</span></article>
+      <article class="card" data-id="98"><a href="#" target="_blank">Płyta 98</a><span class="fav-btn" onclick="toggleLike(98)">❤️</span></article>
+      <article class="card" data-id="99"><a href="#" target="_blank">Płyta 99</a><span class="fav-btn" onclick="toggleLike(99)">❤️</span></article>
+      <article class="card" data-id="100"><a href="#" target="_blank">Płyta 100</a><span class="fav-btn" onclick="toggleLike(100)">❤️</span></article>
+      <article class="card" data-id="101"><a href="#" target="_blank">Płyta 101</a><span class="fav-btn" onclick="toggleLike(101)">❤️</span></article>
+      <article class="card" data-id="102"><a href="#" target="_blank">Płyta 102</a><span class="fav-btn" onclick="toggleLike(102)">❤️</span></article>
+      <article class="card" data-id="103"><a href="#" target="_blank">Płyta 103</a><span class="fav-btn" onclick="toggleLike(103)">❤️</span></article>
+      <article class="card" data-id="104"><a href="#" target="_blank">Płyta 104</a><span class="fav-btn" onclick="toggleLike(104)">❤️</span></article>
+      <article class="card" data-id="105"><a href="#" target="_blank">Płyta 105</a><span class="fav-btn" onclick="toggleLike(105)">❤️</span></article>
+      <article class="card" data-id="106"><a href="#" target="_blank">Płyta 106</a><span class="fav-btn" onclick="toggleLike(106)">❤️</span></article>
+      <article class="card" data-id="107"><a href="#" target="_blank">Płyta 107</a><span class="fav-btn" onclick="toggleLike(107)">❤️</span></article>
+      <article class="card" data-id="108"><a href="#" target="_blank">Płyta 108</a><span class="fav-btn" onclick="toggleLike(108)">❤️</span></article>
+      <article class="card" data-id="109"><a href="#" target="_blank">Płyta 109</a><span class="fav-btn" onclick="toggleLike(109)">❤️</span></article>
+      <article class="card" data-id="110"><a href="#" target="_blank">Płyta 110</a><span class="fav-btn" onclick="toggleLike(110)">❤️</span></article>
+      <article class="card" data-id="111"><a href="#" target="_blank">Płyta 111</a><span class="fav-btn" onclick="toggleLike(111)">❤️</span></article>
+      <article class="card" data-id="112"><a href="#" target="_blank">Płyta 112</a><span class="fav-btn" onclick="toggleLike(112)">❤️</span></article>
+      <article class="card" data-id="113"><a href="#" target="_blank">Płyta 113</a><span class="fav-btn" onclick="toggleLike(113)">❤️</span></article>
+      <article class="card" data-id="114"><a href="#" target="_blank">Płyta 114</a><span class="fav-btn" onclick="toggleLike(114)">❤️</span></article>
+      <article class="card" data-id="115"><a href="#" target="_blank">Płyta 115</a><span class="fav-btn" onclick="toggleLike(115)">❤️</span></article>
+      <article class="card" data-id="116"><a href="#" target="_blank">Płyta 116</a><span class="fav-btn" onclick="toggleLike(116)">❤️</span></article>
+      <article class="card" data-id="117"><a href="#" target="_blank">Płyta 117</a><span class="fav-btn" onclick="toggleLike(117)">❤️</span></article>
+      <article class="card" data-id="118"><a href="#" target="_blank">Płyta 118</a><span class="fav-btn" onclick="toggleLike(118)">❤️</span></article>
+      <article class="card" data-id="119"><a href="#" target="_blank">Płyta 119</a><span class="fav-btn" onclick="toggleLike(119)">❤️</span></article>
+      <article class="card" data-id="120"><a href="#" target="_blank">Płyta 120</a><span class="fav-btn" onclick="toggleLike(120)">❤️</span></article>
+      <article class="card" data-id="121"><a href="#" target="_blank">Płyta 121</a><span class="fav-btn" onclick="toggleLike(121)">❤️</span></article>
+      <article class="card" data-id="122"><a href="#" target="_blank">Płyta 122</a><span class="fav-btn" onclick="toggleLike(122)">❤️</span></article>
+      <article class="card" data-id="123"><a href="#" target="_blank">Płyta 123</a><span class="fav-btn" onclick="toggleLike(123)">❤️</span></article>
+      <article class="card" data-id="124"><a href="#" target="_blank">Płyta 124</a><span class="fav-btn" onclick="toggleLike(124)">❤️</span></article>
+      <article class="card" data-id="125"><a href="#" target="_blank">Płyta 125</a><span class="fav-btn" onclick="toggleLike(125)">❤️</span></article>
+      <article class="card" data-id="126"><a href="#" target="_blank">Płyta 126</a><span class="fav-btn" onclick="toggleLike(126)">❤️</span></article>
+      <article class="card" data-id="127"><a href="#" target="_blank">Płyta 127</a><span class="fav-btn" onclick="toggleLike(127)">❤️</span></article>
+      <article class="card" data-id="128"><a href="#" target="_blank">Płyta 128</a><span class="fav-btn" onclick="toggleLike(128)">❤️</span></article>
+      <article class="card" data-id="129"><a href="#" target="_blank">Płyta 129</a><span class="fav-btn" onclick="toggleLike(129)">❤️</span></article>
+      <article class="card" data-id="130"><a href="#" target="_blank">Płyta 130</a><span class="fav-btn" onclick="toggleLike(130)">❤️</span></article>
+      <article class="card" data-id="131"><a href="#" target="_blank">Płyta 131</a><span class="fav-btn" onclick="toggleLike(131)">❤️</span></article>
+      <article class="card" data-id="132"><a href="#" target="_blank">Płyta 132</a><span class="fav-btn" onclick="toggleLike(132)">❤️</span></article>
+      <article class="card" data-id="133"><a href="#" target="_blank">Płyta 133</a><span class="fav-btn" onclick="toggleLike(133)">❤️</span></article>
+      <article class="card" data-id="134"><a href="#" target="_blank">Płyta 134</a><span class="fav-btn" onclick="toggleLike(134)">❤️</span></article>
+      <article class="card" data-id="135"><a href="#" target="_blank">Płyta 135</a><span class="fav-btn" onclick="toggleLike(135)">❤️</span></article>
+      <article class="card" data-id="136"><a href="#" target="_blank">Płyta 136</a><span class="fav-btn" onclick="toggleLike(136)">❤️</span></article>
+      <article class="card" data-id="137"><a href="#" target="_blank">Płyta 137</a><span class="fav-btn" onclick="toggleLike(137)">❤️</span></article>
+      <article class="card" data-id="138"><a href="#" target="_blank">Płyta 138</a><span class="fav-btn" onclick="toggleLike(138)">❤️</span></article>
+      <article class="card" data-id="139"><a href="#" target="_blank">Płyta 139</a><span class="fav-btn" onclick="toggleLike(139)">❤️</span></article>
+      <article class="card" data-id="140"><a href="#" target="_blank">Płyta 140</a><span class="fav-btn" onclick="toggleLike(140)">❤️</span></article>
+      <article class="card" data-id="141"><a href="#" target="_blank">Płyta 141</a><span class="fav-btn" onclick="toggleLike(141)">❤️</span></article>
+      <article class="card" data-id="142"><a href="#" target="_blank">Płyta 142</a><span class="fav-btn" onclick="toggleLike(142)">❤️</span></article>
+      <article class="card" data-id="143"><a href="#" target="_blank">Płyta 143</a><span class="fav-btn" onclick="toggleLike(143)">❤️</span></article>
+      <article class="card" data-id="144"><a href="#" target="_blank">Płyta 144</a><span class="fav-btn" onclick="toggleLike(144)">❤️</span></article>
+      <article class="card" data-id="145"><a href="#" target="_blank">Płyta 145</a><span class="fav-btn" onclick="toggleLike(145)">❤️</span></article>
+      <article class="card" data-id="146"><a href="#" target="_blank">Płyta 146</a><span class="fav-btn" onclick="toggleLike(146)">❤️</span></article>
+      <article class="card" data-id="147"><a href="#" target="_blank">Płyta 147</a><span class="fav-btn" onclick="toggleLike(147)">❤️</span></article>
+      <article class="card" data-id="148"><a href="#" target="_blank">Płyta 148</a><span class="fav-btn" onclick="toggleLike(148)">❤️</span></article>
+      <article class="card" data-id="149"><a href="#" target="_blank">Płyta 149</a><span class="fav-btn" onclick="toggleLike(149)">❤️</span></article>
+      <article class="card" data-id="150"><a href="#" target="_blank">Płyta 150</a><span class="fav-btn" onclick="toggleLike(150)">❤️</span></article>
+      <article class="card" data-id="151"><a href="#" target="_blank">Płyta 151</a><span class="fav-btn" onclick="toggleLike(151)">❤️</span></article>
+      <article class="card" data-id="152"><a href="#" target="_blank">Płyta 152</a><span class="fav-btn" onclick="toggleLike(152)">❤️</span></article>
+      <article class="card" data-id="153"><a href="#" target="_blank">Płyta 153</a><span class="fav-btn" onclick="toggleLike(153)">❤️</span></article>
+      <article class="card" data-id="154"><a href="#" target="_blank">Płyta 154</a><span class="fav-btn" onclick="toggleLike(154)">❤️</span></article>
+      <article class="card" data-id="155"><a href="#" target="_blank">Płyta 155</a><span class="fav-btn" onclick="toggleLike(155)">❤️</span></article>
+      <article class="card" data-id="156"><a href="#" target="_blank">Płyta 156</a><span class="fav-btn" onclick="toggleLike(156)">❤️</span></article>
+      <article class="card" data-id="157"><a href="#" target="_blank">Płyta 157</a><span class="fav-btn" onclick="toggleLike(157)">❤️</span></article>
+      <article class="card" data-id="158"><a href="#" target="_blank">Płyta 158</a><span class="fav-btn" onclick="toggleLike(158)">❤️</span></article>
+      <article class="card" data-id="159"><a href="#" target="_blank">Płyta 159</a><span class="fav-btn" onclick="toggleLike(159)">❤️</span></article>
+      <article class="card" data-id="160"><a href="#" target="_blank">Płyta 160</a><span class="fav-btn" onclick="toggleLike(160)">❤️</span></article>
+      <article class="card" data-id="161"><a href="#" target="_blank">Płyta 161</a><span class="fav-btn" onclick="toggleLike(161)">❤️</span></article>
+      <article class="card" data-id="162"><a href="#" target="_blank">Płyta 162</a><span class="fav-btn" onclick="toggleLike(162)">❤️</span></article>
+      <article class="card" data-id="163"><a href="#" target="_blank">Płyta 163</a><span class="fav-btn" onclick="toggleLike(163)">❤️</span></article>
+      <article class="card" data-id="164"><a href="#" target="_blank">Płyta 164</a><span class="fav-btn" onclick="toggleLike(164)">❤️</span></article>
+      <article class="card" data-id="165"><a href="#" target="_blank">Płyta 165</a><span class="fav-btn" onclick="toggleLike(165)">❤️</span></article>
+      <article class="card" data-id="166"><a href="#" target="_blank">Płyta 166</a><span class="fav-btn" onclick="toggleLike(166)">❤️</span></article>
+      <article class="card" data-id="167"><a href="#" target="_blank">Płyta 167</a><span class="fav-btn" onclick="toggleLike(167)">❤️</span></article>
+      <article class="card" data-id="168"><a href="#" target="_blank">Płyta 168</a><span class="fav-btn" onclick="toggleLike(168)">❤️</span></article>
+      <article class="card" data-id="169"><a href="#" target="_blank">Płyta 169</a><span class="fav-btn" onclick="toggleLike(169)">❤️</span></article>
+      <article class="card" data-id="170"><a href="#" target="_blank">Płyta 170</a><span class="fav-btn" onclick="toggleLike(170)">❤️</span></article>
+      <article class="card" data-id="171"><a href="#" target="_blank">Płyta 171</a><span class="fav-btn" onclick="toggleLike(171)">❤️</span></article>
+      <article class="card" data-id="172"><a href="#" target="_blank">Płyta 172</a><span class="fav-btn" onclick="toggleLike(172)">❤️</span></article>
+      <article class="card" data-id="173"><a href="#" target="_blank">Płyta 173</a><span class="fav-btn" onclick="toggleLike(173)">❤️</span></article>
+      <article class="card" data-id="174"><a href="#" target="_blank">Płyta 174</a><span class="fav-btn" onclick="toggleLike(174)">❤️</span></article>
+      <article class="card" data-id="175"><a href="#" target="_blank">Płyta 175</a><span class="fav-btn" onclick="toggleLike(175)">❤️</span></article>
+      <article class="card" data-id="176"><a href="#" target="_blank">Płyta 176</a><span class="fav-btn" onclick="toggleLike(176)">❤️</span></article>
+      <article class="card" data-id="177"><a href="#" target="_blank">Płyta 177</a><span class="fav-btn" onclick="toggleLike(177)">❤️</span></article>
+      <article class="card" data-id="178"><a href="#" target="_blank">Płyta 178</a><span class="fav-btn" onclick="toggleLike(178)">❤️</span></article>
+      <article class="card" data-id="179"><a href="#" target="_blank">Płyta 179</a><span class="fav-btn" onclick="toggleLike(179)">❤️</span></article>
+      <article class="card" data-id="180"><a href="#" target="_blank">Płyta 180</a><span class="fav-btn" onclick="toggleLike(180)">❤️</span></article>
+      <article class="card" data-id="181"><a href="#" target="_blank">Płyta 181</a><span class="fav-btn" onclick="toggleLike(181)">❤️</span></article>
+      <article class="card" data-id="182"><a href="#" target="_blank">Płyta 182</a><span class="fav-btn" onclick="toggleLike(182)">❤️</span></article>
+      <article class="card" data-id="183"><a href="#" target="_blank">Płyta 183</a><span class="fav-btn" onclick="toggleLike(183)">❤️</span></article>
+      <article class="card" data-id="184"><a href="#" target="_blank">Płyta 184</a><span class="fav-btn" onclick="toggleLike(184)">❤️</span></article>
+      <article class="card" data-id="185"><a href="#" target="_blank">Płyta 185</a><span class="fav-btn" onclick="toggleLike(185)">❤️</span></article>
+      <article class="card" data-id="186"><a href="#" target="_blank">Płyta 186</a><span class="fav-btn" onclick="toggleLike(186)">❤️</span></article>
+      <article class="card" data-id="187"><a href="#" target="_blank">Płyta 187</a><span class="fav-btn" onclick="toggleLike(187)">❤️</span></article>
+      <article class="card" data-id="188"><a href="#" target="_blank">Płyta 188</a><span class="fav-btn" onclick="toggleLike(188)">❤️</span></article>
+      <article class="card" data-id="189"><a href="#" target="_blank">Płyta 189</a><span class="fav-btn" onclick="toggleLike(189)">❤️</span></article>
+      <article class="card" data-id="190"><a href="#" target="_blank">Płyta 190</a><span class="fav-btn" onclick="toggleLike(190)">❤️</span></article>
+      <article class="card" data-id="191"><a href="#" target="_blank">Płyta 191</a><span class="fav-btn" onclick="toggleLike(191)">❤️</span></article>
+      <article class="card" data-id="192"><a href="#" target="_blank">Płyta 192</a><span class="fav-btn" onclick="toggleLike(192)">❤️</span></article>
+      <article class="card" data-id="193"><a href="#" target="_blank">Płyta 193</a><span class="fav-btn" onclick="toggleLike(193)">❤️</span></article>
+      <article class="card" data-id="194"><a href="#" target="_blank">Płyta 194</a><span class="fav-btn" onclick="toggleLike(194)">❤️</span></article>
+      <article class="card" data-id="195"><a href="#" target="_blank">Płyta 195</a><span class="fav-btn" onclick="toggleLike(195)">❤️</span></article>
+      <article class="card" data-id="196"><a href="#" target="_blank">Płyta 196</a><span class="fav-btn" onclick="toggleLike(196)">❤️</span></article>
+      <article class="card" data-id="197"><a href="#" target="_blank">Płyta 197</a><span class="fav-btn" onclick="toggleLike(197)">❤️</span></article>
+      <article class="card" data-id="198"><a href="#" target="_blank">Płyta 198</a><span class="fav-btn" onclick="toggleLike(198)">❤️</span></article>
+      <article class="card" data-id="199"><a href="#" target="_blank">Płyta 199</a><span class="fav-btn" onclick="toggleLike(199)">❤️</span></article>
+      <article class="card" data-id="200"><a href="#" target="_blank">Płyta 200</a><span class="fav-btn" onclick="toggleLike(200)">❤️</span></article>
+      <article class="card" data-id="201"><a href="#" target="_blank">Płyta 201</a><span class="fav-btn" onclick="toggleLike(201)">❤️</span></article>
+      <article class="card" data-id="202"><a href="#" target="_blank">Płyta 202</a><span class="fav-btn" onclick="toggleLike(202)">❤️</span></article>
+      <article class="card" data-id="203"><a href="#" target="_blank">Płyta 203</a><span class="fav-btn" onclick="toggleLike(203)">❤️</span></article>
+      <article class="card" data-id="204"><a href="#" target="_blank">Płyta 204</a><span class="fav-btn" onclick="toggleLike(204)">❤️</span></article>
+      <article class="card" data-id="205"><a href="#" target="_blank">Płyta 205</a><span class="fav-btn" onclick="toggleLike(205)">❤️</span></article>
+      <article class="card" data-id="206"><a href="#" target="_blank">Płyta 206</a><span class="fav-btn" onclick="toggleLike(206)">❤️</span></article>
+      <article class="card" data-id="207"><a href="#" target="_blank">Płyta 207</a><span class="fav-btn" onclick="toggleLike(207)">❤️</span></article>
+      <article class="card" data-id="208"><a href="#" target="_blank">Płyta 208</a><span class="fav-btn" onclick="toggleLike(208)">❤️</span></article>
+      <article class="card" data-id="209"><a href="#" target="_blank">Płyta 209</a><span class="fav-btn" onclick="toggleLike(209)">❤️</span></article>
+      <article class="card" data-id="210"><a href="#" target="_blank">Płyta 210</a><span class="fav-btn" onclick="toggleLike(210)">❤️</span></article>
+      <article class="card" data-id="211"><a href="#" target="_blank">Płyta 211</a><span class="fav-btn" onclick="toggleLike(211)">❤️</span></article>
+      <article class="card" data-id="212"><a href="#" target="_blank">Płyta 212</a><span class="fav-btn" onclick="toggleLike(212)">❤️</span></article>
+      <article class="card" data-id="213"><a href="#" target="_blank">Płyta 213</a><span class="fav-btn" onclick="toggleLike(213)">❤️</span></article>
+      <article class="card" data-id="214"><a href="#" target="_blank">Płyta 214</a><span class="fav-btn" onclick="toggleLike(214)">❤️</span></article>
+      <article class="card" data-id="215"><a href="#" target="_blank">Płyta 215</a><span class="fav-btn" onclick="toggleLike(215)">❤️</span></article>
+      <article class="card" data-id="216"><a href="#" target="_blank">Płyta 216</a><span class="fav-btn" onclick="toggleLike(216)">❤️</span></article>
+      <article class="card" data-id="217"><a href="#" target="_blank">Płyta 217</a><span class="fav-btn" onclick="toggleLike(217)">❤️</span></article>
+      <article class="card" data-id="218"><a href="#" target="_blank">Płyta 218</a><span class="fav-btn" onclick="toggleLike(218)">❤️</span></article>
+      <article class="card" data-id="219"><a href="#" target="_blank">Płyta 219</a><span class="fav-btn" onclick="toggleLike(219)">❤️</span></article>
+      <article class="card" data-id="220"><a href="#" target="_blank">Płyta 220</a><span class="fav-btn" onclick="toggleLike(220)">❤️</span></article>
+      <article class="card" data-id="221"><a href="#" target="_blank">Płyta 221</a><span class="fav-btn" onclick="toggleLike(221)">❤️</span></article>
+      <article class="card" data-id="222"><a href="#" target="_blank">Płyta 222</a><span class="fav-btn" onclick="toggleLike(222)">❤️</span></article>
+      <article class="card" data-id="223"><a href="#" target="_blank">Płyta 223</a><span class="fav-btn" onclick="toggleLike(223)">❤️</span></article>
+      <article class="card" data-id="224"><a href="#" target="_blank">Płyta 224</a><span class="fav-btn" onclick="toggleLike(224)">❤️</span></article>
+      <article class="card" data-id="225"><a href="#" target="_blank">Płyta 225</a><span class="fav-btn" onclick="toggleLike(225)">❤️</span></article>
+      <article class="card" data-id="226"><a href="#" target="_blank">Płyta 226</a><span class="fav-btn" onclick="toggleLike(226)">❤️</span></article>
+      <article class="card" data-id="227"><a href="#" target="_blank">Płyta 227</a><span class="fav-btn" onclick="toggleLike(227)">❤️</span></article>
+      <article class="card" data-id="228"><a href="#" target="_blank">Płyta 228</a><span class="fav-btn" onclick="toggleLike(228)">❤️</span></article>
+      <article class="card" data-id="229"><a href="#" target="_blank">Płyta 229</a><span class="fav-btn" onclick="toggleLike(229)">❤️</span></article>
+      <article class="card" data-id="230"><a href="#" target="_blank">Płyta 230</a><span class="fav-btn" onclick="toggleLike(230)">❤️</span></article>
+      <article class="card" data-id="231"><a href="#" target="_blank">Płyta 231</a><span class="fav-btn" onclick="toggleLike(231)">❤️</span></article>
+      <article class="card" data-id="232"><a href="#" target="_blank">Płyta 232</a><span class="fav-btn" onclick="toggleLike(232)">❤️</span></article>
+      <article class="card" data-id="233"><a href="#" target="_blank">Płyta 233</a><span class="fav-btn" onclick="toggleLike(233)">❤️</span></article>
+      <article class="card" data-id="234"><a href="#" target="_blank">Płyta 234</a><span class="fav-btn" onclick="toggleLike(234)">❤️</span></article>
+      <article class="card" data-id="235"><a href="#" target="_blank">Płyta 235</a><span class="fav-btn" onclick="toggleLike(235)">❤️</span></article>
+      <article class="card" data-id="236"><a href="#" target="_blank">Płyta 236</a><span class="fav-btn" onclick="toggleLike(236)">❤️</span></article>
+      <article class="card" data-id="237"><a href="#" target="_blank">Płyta 237</a><span class="fav-btn" onclick="toggleLike(237)">❤️</span></article>
+      <article class="card" data-id="238"><a href="#" target="_blank">Płyta 238</a><span class="fav-btn" onclick="toggleLike(238)">❤️</span></article>
+      <article class="card" data-id="239"><a href="#" target="_blank">Płyta 239</a><span class="fav-btn" onclick="toggleLike(239)">❤️</span></article>
+      <article class="card" data-id="240"><a href="#" target="_blank">Płyta 240</a><span class="fav-btn" onclick="toggleLike(240)">❤️</span></article>
+      <article class="card" data-id="241"><a href="#" target="_blank">Płyta 241</a><span class="fav-btn" onclick="toggleLike(241)">❤️</span></article>
+      <article class="card" data-id="242"><a href="#" target="_blank">Płyta 242</a><span class="fav-btn" onclick="toggleLike(242)">❤️</span></article>
+      <article class="card" data-id="243"><a href="#" target="_blank">Płyta 243</a><span class="fav-btn" onclick="toggleLike(243)">❤️</span></article>
+      <article class="card" data-id="244"><a href="#" target="_blank">Płyta 244</a><span class="fav-btn" onclick="toggleLike(244)">❤️</span></article>
+      <article class="card" data-id="245"><a href="#" target="_blank">Płyta 245</a><span class="fav-btn" onclick="toggleLike(245)">❤️</span></article>
+      <article class="card" data-id="246"><a href="#" target="_blank">Płyta 246</a><span class="fav-btn" onclick="toggleLike(246)">❤️</span></article>
+      <article class="card" data-id="247"><a href="#" target="_blank">Płyta 247</a><span class="fav-btn" onclick="toggleLike(247)">❤️</span></article>
+      <article class="card" data-id="248"><a href="#" target="_blank">Płyta 248</a><span class="fav-btn" onclick="toggleLike(248)">❤️</span></article>
+      <article class="card" data-id="249"><a href="#" target="_blank">Płyta 249</a><span class="fav-btn" onclick="toggleLike(249)">❤️</span></article>
+      <article class="card" data-id="250"><a href="#" target="_blank">Płyta 250</a><span class="fav-btn" onclick="toggleLike(250)">❤️</span></article>
+      <article class="card" data-id="251"><a href="#" target="_blank">Płyta 251</a><span class="fav-btn" onclick="toggleLike(251)">❤️</span></article>
+      <article class="card" data-id="252"><a href="#" target="_blank">Płyta 252</a><span class="fav-btn" onclick="toggleLike(252)">❤️</span></article>
+      <article class="card" data-id="253"><a href="#" target="_blank">Płyta 253</a><span class="fav-btn" onclick="toggleLike(253)">❤️</span></article>
+      <article class="card" data-id="254"><a href="#" target="_blank">Płyta 254</a><span class="fav-btn" onclick="toggleLike(254)">❤️</span></article>
+      <article class="card" data-id="255"><a href="#" target="_blank">Płyta 255</a><span class="fav-btn" onclick="toggleLike(255)">❤️</span></article>
+      <article class="card" data-id="256"><a href="#" target="_blank">Płyta 256</a><span class="fav-btn" onclick="toggleLike(256)">❤️</span></article>
+      <article class="card" data-id="257"><a href="#" target="_blank">Płyta 257</a><span class="fav-btn" onclick="toggleLike(257)">❤️</span></article>
+      <article class="card" data-id="258"><a href="#" target="_blank">Płyta 258</a><span class="fav-btn" onclick="toggleLike(258)">❤️</span></article>
+      <article class="card" data-id="259"><a href="#" target="_blank">Płyta 259</a><span class="fav-btn" onclick="toggleLike(259)">❤️</span></article>
+      <article class="card" data-id="260"><a href="#" target="_blank">Płyta 260</a><span class="fav-btn" onclick="toggleLike(260)">❤️</span></article>
+      <article class="card" data-id="261"><a href="#" target="_blank">Płyta 261</a><span class="fav-btn" onclick="toggleLike(261)">❤️</span></article>
+      <article class="card" data-id="262"><a href="#" target="_blank">Płyta 262</a><span class="fav-btn" onclick="toggleLike(262)">❤️</span></article>
+      <article class="card" data-id="263"><a href="#" target="_blank">Płyta 263</a><span class="fav-btn" onclick="toggleLike(263)">❤️</span></article>
+      <article class="card" data-id="264"><a href="#" target="_blank">Płyta 264</a><span class="fav-btn" onclick="toggleLike(264)">❤️</span></article>
+      <article class="card" data-id="265"><a href="#" target="_blank">Płyta 265</a><span class="fav-btn" onclick="toggleLike(265)">❤️</span></article>
+      <article class="card" data-id="266"><a href="#" target="_blank">Płyta 266</a><span class="fav-btn" onclick="toggleLike(266)">❤️</span></article>
+      <article class="card" data-id="267"><a href="#" target="_blank">Płyta 267</a><span class="fav-btn" onclick="toggleLike(267)">❤️</span></article>
+      <article class="card" data-id="268"><a href="#" target="_blank">Płyta 268</a><span class="fav-btn" onclick="toggleLike(268)">❤️</span></article>
+      <article class="card" data-id="269"><a href="#" target="_blank">Płyta 269</a><span class="fav-btn" onclick="toggleLike(269)">❤️</span></article>
+      <article class="card" data-id="270"><a href="#" target="_blank">Płyta 270</a><span class="fav-btn" onclick="toggleLike(270)">❤️</span></article>
+      <article class="card" data-id="271"><a href="#" target="_blank">Płyta 271</a><span class="fav-btn" onclick="toggleLike(271)">❤️</span></article>
+      <article class="card" data-id="272"><a href="#" target="_blank">Płyta 272</a><span class="fav-btn" onclick="toggleLike(272)">❤️</span></article>
+      <article class="card" data-id="273"><a href="#" target="_blank">Płyta 273</a><span class="fav-btn" onclick="toggleLike(273)">❤️</span></article>
+      <article class="card" data-id="274"><a href="#" target="_blank">Płyta 274</a><span class="fav-btn" onclick="toggleLike(274)">❤️</span></article>
+      <article class="card" data-id="275"><a href="#" target="_blank">Płyta 275</a><span class="fav-btn" onclick="toggleLike(275)">❤️</span></article>
+      <article class="card" data-id="276"><a href="#" target="_blank">Płyta 276</a><span class="fav-btn" onclick="toggleLike(276)">❤️</span></article>
+      <article class="card" data-id="277"><a href="#" target="_blank">Płyta 277</a><span class="fav-btn" onclick="toggleLike(277)">❤️</span></article>
+      <article class="card" data-id="278"><a href="#" target="_blank">Płyta 278</a><span class="fav-btn" onclick="toggleLike(278)">❤️</span></article>
+      <article class="card" data-id="279"><a href="#" target="_blank">Płyta 279</a><span class="fav-btn" onclick="toggleLike(279)">❤️</span></article>
+      <article class="card" data-id="280"><a href="#" target="_blank">Płyta 280</a><span class="fav-btn" onclick="toggleLike(280)">❤️</span></article>
+      <article class="card" data-id="281"><a href="#" target="_blank">Płyta 281</a><span class="fav-btn" onclick="toggleLike(281)">❤️</span></article>
+      <article class="card" data-id="282"><a href="#" target="_blank">Płyta 282</a><span class="fav-btn" onclick="toggleLike(282)">❤️</span></article>
+      <article class="card" data-id="283"><a href="#" target="_blank">Płyta 283</a><span class="fav-btn" onclick="toggleLike(283)">❤️</span></article>
+      <article class="card" data-id="284"><a href="#" target="_blank">Płyta 284</a><span class="fav-btn" onclick="toggleLike(284)">❤️</span></article>
+      <article class="card" data-id="285"><a href="#" target="_blank">Płyta 285</a><span class="fav-btn" onclick="toggleLike(285)">❤️</span></article>
+      <article class="card" data-id="286"><a href="#" target="_blank">Płyta 286</a><span class="fav-btn" onclick="toggleLike(286)">❤️</span></article>
+      <article class="card" data-id="287"><a href="#" target="_blank">Płyta 287</a><span class="fav-btn" onclick="toggleLike(287)">❤️</span></article>
+      <article class="card" data-id="288"><a href="#" target="_blank">Płyta 288</a><span class="fav-btn" onclick="toggleLike(288)">❤️</span></article>
+      <article class="card" data-id="289"><a href="#" target="_blank">Płyta 289</a><span class="fav-btn" onclick="toggleLike(289)">❤️</span></article>
+      <article class="card" data-id="290"><a href="#" target="_blank">Płyta 290</a><span class="fav-btn" onclick="toggleLike(290)">❤️</span></article>
+      <article class="card" data-id="291"><a href="#" target="_blank">Płyta 291</a><span class="fav-btn" onclick="toggleLike(291)">❤️</span></article>
+      <article class="card" data-id="292"><a href="#" target="_blank">Płyta 292</a><span class="fav-btn" onclick="toggleLike(292)">❤️</span></article>
+      <article class="card" data-id="293"><a href="#" target="_blank">Płyta 293</a><span class="fav-btn" onclick="toggleLike(293)">❤️</span></article>
+      <article class="card" data-id="294"><a href="#" target="_blank">Płyta 294</a><span class="fav-btn" onclick="toggleLike(294)">❤️</span></article>
+      <article class="card" data-id="295"><a href="#" target="_blank">Płyta 295</a><span class="fav-btn" onclick="toggleLike(295)">❤️</span></article>
+      <article class="card" data-id="296"><a href="#" target="_blank">Płyta 296</a><span class="fav-btn" onclick="toggleLike(296)">❤️</span></article>
+      <article class="card" data-id="297"><a href="#" target="_blank">Płyta 297</a><span class="fav-btn" onclick="toggleLike(297)">❤️</span></article>
+      <article class="card" data-id="298"><a href="#" target="_blank">Płyta 298</a><span class="fav-btn" onclick="toggleLike(298)">❤️</span></article>
+      <article class="card" data-id="299"><a href="#" target="_blank">Płyta 299</a><span class="fav-btn" onclick="toggleLike(299)">❤️</span></article>
+      <article class="card" data-id="300"><a href="#" target="_blank">Płyta 300</a><span class="fav-btn" onclick="toggleLike(300)">❤️</span></article>
+    </section>
+  </div>
+
+  <div class="pagination" id="pageBar"></div>
+
+  <script>
+    let currentPage = 1;
+    let currentMode = 'all';
+    const itemsPerPage = 20;
+
+    function toggleLike(id) {
+      let favs = JSON.parse(localStorage.getItem('favs') || '[]');
+      if (favs.includes(id)) {
+        favs = favs.filter(f => f !== id);
+      } else {
+        favs.push(id);
+      }
+      localStorage.setItem('favs', JSON.stringify(favs));
+      runFilter();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      currentPage = 1;
+      document.getElementById('btnAll').className = mode === 'all' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('btnFav').className = mode === 'fav' ? 'tab-btn active' : 'tab-btn';
+      runFilter();
+    }
+
+    function runFilter() {
+      const q = document.getElementById('searchBox').value.toLowerCase();
+      const favs = JSON.parse(localStorage.getItem('favs') || '[]');
+      const cards = Array.from(document.querySelectorAll('.card'));
+
+      // Filtrowanie i szukanie
+      let visibleCards = cards.filter(card => {
+        const title = card.querySelector('a').innerText.toLowerCase();
+        const id = parseInt(card.dataset.id);
+        const matchesSearch = title.includes(q);
+        const matchesMode = currentMode === 'all' || favs.includes(id);
+        
+        // Aktualizacja wyglądu serduszka
+        if (favs.includes(id)) card.classList.add('liked');
+        else card.classList.remove('liked');
+
+        return matchesSearch && matchesMode;
+      });
+
+      // Ukryj wszystko
+      cards.forEach(c => c.classList.add('hidden'));
+
+      // Paginacja
+      const totalPages = Math.ceil(visibleCards.length / itemsPerPage);
+      const start = (currentPage - 1) * itemsPerPage;
+      const toShow = visibleCards.slice(start, start + itemsPerPage);
+      
+      toShow.forEach(c => c.classList.remove('hidden'));
+
+      // Generowanie paska stron (15 kwadratów)
+      const bar = document.getElementById('pageBar');
+      bar.innerHTML = '';
+      const pagesToShow = Math.min(totalPages, 15);
+      
+      for (let i = 1; i <= pagesToShow; i++) {
+        const btn = document.createElement('div');
+        btn.innerText = i;
+        btn.className = i === currentPage ? 'page-btn active' : 'page-btn';
+        btn.onclick = () => { currentPage = i; runFilter(); };
+        bar.appendChild(btn);
+      }
+    }
+
+    // Start
+    window.onload = runFilter;
+  </script>
+</body>
+</html>
